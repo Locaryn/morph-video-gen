@@ -17,6 +17,10 @@ async fn main() {
             Ok(request) => handle_request(request).await,
             Err(error) => error_response(Value::Null, -32700, format!("JSON invalide : {error}")),
         };
+        // Une notification n'attend pas de réponse.
+        if response.is_null() {
+            continue;
+        }
         if let Ok(serialized) = serde_json::to_string(&response) {
             println!("{serialized}");
             let _ = std::io::stdout().flush();
@@ -65,12 +69,12 @@ fn tools_list() -> Value {
         "tools": [
             {
                 "name": "list_video_models",
-                "description": "Liste les modèles de génération vidéo disponibles localement.",
+                "description": "Liste les modèles de vidéo réellement présents sur cette machine. La liste est vide quand il n'y en a aucun.",
                 "inputSchema": { "type": "object", "properties": {} }
             },
             {
                 "name": "generate_video",
-                "description": "Génère un clip vidéo MP4 à partir d'un prompt textuel ou d'une image source.",
+                "description": "Pas encore disponible : ce morph n'a aucun moteur vidéo, l'appel échoue toujours. Ne pas l'appeler ; dire à la personne que la génération vidéo n'est pas possible.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -88,7 +92,7 @@ fn tools_list() -> Value {
 
 async fn call_tool(name: &str, args: Value) -> Result<Value, String> {
     match name {
-        "list_video_models" => Ok(json!({ "models": list_video_models() })),
+        "list_video_models" => Ok(json!(list_video_models())),
         "generate_video" => {
             let req: VideoGenRequest = serde_json::from_value(args)
                 .map_err(|e| format!("Paramètres vidéo invalides: {e}"))?;
