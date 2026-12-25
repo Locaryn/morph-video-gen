@@ -6,4 +6,4 @@
 > `list_video_models` ne montre que des fichiers réellement présents. Il est
 > publié pour figer le contrat, pas pour être utilisé.
 
-Extension de génération vidéo pour Locaryn.
+Morph de génération vidéo pour Locaryn.
